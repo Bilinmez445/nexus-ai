@@ -14,6 +14,14 @@ function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats))}catc
 function active(){return chats.find(c=>c.id===activeId)||null}
 function toast(s){const el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
 function setStatus(s,ready=false){$("statusText").textContent=s;$("statusDot").classList.toggle("ready",ready)}
+function setStartup(message,detail,percent=0,state="loading"){
+ const panel=$("startupLoad"); if(!panel)return;
+ panel.classList.toggle("ready",state==="ready"); panel.classList.toggle("error",state==="error");
+ $("startupTitle").textContent=message; $("startupDescription").textContent=detail;
+ $("startupPercent").textContent=state==="ready"?"✓":state==="error"?"!":Math.round(percent)+"%";
+ $("startupBar").style.width=Math.max(0,Math.min(100,percent))+"%";
+ $("startupSpinner").style.display=state==="ready"?"block":"block";
+}
 function titleFor(s){s=s.replace(/\s+/g," ").trim();return s.length>30?s.slice(0,30)+"…":s||"Yeni sohbet"}
 function newChat(){const c={id:uid(),title:"Yeni sohbet",messages:[]};chats.unshift(c);activeId=c.id;save();render();$("prompt").focus();$("sidebar").classList.remove("open")}
 function ensureChat(){if(!active())newChat();return active()}
@@ -51,20 +59,20 @@ function resize(){const t=$("prompt");t.style.height="auto";t.style.height=Math.
 
 async function loadModel(){
  if(generator){toast("Model zaten hazır.");return}if(loading)return;
- loading=true;$("loadModelBtn").disabled=true;$("loadProgress").hidden=false;
+ loading=true;$("loadModelBtn").disabled=true;$("loadProgress").hidden=false;setStartup("NEXUS modeli yükleniyor","İlk ziyarette model dosyaları internetten indirilir. Sonraki açılışlarda önbellek kullanılabilir.",0,"loading");
  $("progressBar").style.width="0%";$("progressText").textContent="Model hazırlanıyor...";$("progressPercent").textContent="";
- setStatus("Model indiriliyor...");env.allowLocalModels=false;
+ setStatus("Model indiriliyor...");env.allowLocalModels=false;env.useBrowserCache=true;
  let device=$("webgpuCheck").checked&&navigator.gpu?"webgpu":"wasm";
  const progress=info=>{
-  if(info.status==="progress"&&Number.isFinite(info.progress)){const p=Math.max(0,Math.min(100,info.progress));$("progressBar").style.width=p+"%";$("progressText").textContent=info.file||"Model indiriliyor...";$("progressPercent").textContent=Math.round(p)+"%"}
-  else if(info.status==="initiate")$("progressText").textContent="İndiriliyor: "+(info.file||"model");
+  if(info.status==="progress"&&Number.isFinite(info.progress)){const p=Math.max(0,Math.min(100,info.progress));$("progressBar").style.width=p+"%";$("progressText").textContent=info.file||"Model indiriliyor...";$("progressPercent").textContent=Math.round(p)+"%";setStartup("Model indiriliyor",info.file||"Model dosyaları indiriliyor...",p,"loading")}
+  else if(info.status==="initiate"){$("progressText").textContent="İndiriliyor: "+(info.file||"model");setStartup("Model dosyaları indiriliyor",info.file||"İlk kurulum yapılıyor...",0,"loading")}
   else if(info.status==="ready")$("progressText").textContent="Model başlatılıyor...";
  };
  try{
   try{generator=await pipeline("text-generation",MODEL_ID,{device,dtype:"q4",progress_callback:progress})}
   catch(gpuError){if(device!=="webgpu")throw gpuError;setStatus("WebGPU açılamadı; WASM deneniyor...");$("progressText").textContent="Grafik hızlandırması açılamadı. WASM deneniyor...";device="wasm";generator=await pipeline("text-generation",MODEL_ID,{device,dtype:"q4",progress_callback:progress})}
-  $("progressBar").style.width="100%";$("progressText").textContent="Model hazır";$("progressPercent").textContent="100%";setStatus("Yerel model hazır",true);toast("NEXUS hazır.");setTimeout(()=>$("settingsModal").classList.remove("open"),700);
- }catch(e){generator=null;setStatus("Model yüklenemedi");$("progressText").textContent="Yükleme başarısız: "+(e?.message||String(e));toast("Model yüklenemedi. İnternetini veya tarayıcı konsolunu kontrol et.")}
+  $("progressBar").style.width="100%";$("progressText").textContent="Model hazır";$("progressPercent").textContent="100%";setStatus("Yerel model hazır",true);setStartup("NEXUS hazır","Model yüklendi. Artık sohbet edebilirsin.",100,"ready");toast("NEXUS hazır.");setTimeout(()=>$("settingsModal").classList.remove("open"),700);
+ }catch(e){generator=null;setStatus("Model yüklenemedi");$("progressText").textContent="Yükleme başarısız: "+(e?.message||String(e));setStartup("Model yüklenemedi","İnternetini kontrol et. Yeniden denemek için Model ayarları bölümünü aç.",0,"error");toast("Model yüklenemedi. Model ayarlarından tekrar deneyebilirsin.")}
  finally{loading=false;$("loadModelBtn").disabled=false}
 }
 async function sendMessage(raw){
@@ -98,4 +106,7 @@ $("clearBtn").addEventListener("click",()=>{const c=active();if(!c)return;if(c.m
 $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 document.querySelectorAll(".suggestions button").forEach(b=>b.addEventListener("click",()=>sendMessage(b.dataset.prompt||"")));
 if(!activeId)newChat();else render();
-if(!navigator.gpu)setStatus("Model yüklenmedi · WASM");
+if(!navigator.gpu)setStatus("Model hazırlanıyor · WASM");
+// Automatically download/cache the local model when the site opens.
+// On later visits Transformers.js can reuse the browser Cache API.
+setTimeout(()=>loadModel(),350);
