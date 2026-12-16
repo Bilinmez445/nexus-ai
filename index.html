@@ -16,6 +16,14 @@
 <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Menü">☰</button><div class="page-title"><span class="pulse-dot"></span><span id="chatTitle">Yeni sohbet</span></div><button class="icon-btn" id="clearBtn" title="Sohbeti temizle">⌫</button></header>
 <section class="conversation" id="conversation">
 <div class="welcome" id="welcome"><div class="orb"><div></div></div><div class="eyebrow">RUNNING LOCALLY IN YOUR BROWSER</div><h1>Merhaba, ben <span>NEXUS.</span></h1><p>Bir API anahtarı olmadan, doğrudan tarayıcında çalışıyorum.</p><div class="privacy-note">◈ Sohbetlerin bu cihazda kalır. Model ilk kullanımda indirilir.</div>
+<div class="startup-load" id="startupLoad" role="status" aria-live="polite">
+  <div class="startup-head">
+    <span class="startup-spinner" id="startupSpinner"></span>
+    <div class="startup-copy"><strong id="startupTitle">NEXUS hazırlanıyor</strong><small id="startupDescription">Model site açılınca otomatik yüklenecek. İlk ziyarette internet gerekir.</small></div>
+    <span class="startup-percent" id="startupPercent">0%</span>
+  </div>
+  <div class="startup-track"><div id="startupBar"></div></div>
+</div>
 <div class="suggestions"><button data-prompt="Python'da for döngüsünü örneklerle açıkla."><b>⌘ Kodlama</b><small>Python for döngüsü</small></button><button data-prompt="Kara delikler nasıl oluşur? Basit ama bilimsel şekilde açıkla."><b>✳ Bilim</b><small>Kara delikleri keşfet</small></button><button data-prompt="Bana özgün bir 2D hayatta kalma oyunu fikri geliştir."><b>◇ Yaratıcılık</b><small>Oyun fikri geliştir</small></button></div>
 </div><div class="messages" id="messages" aria-live="polite"></div></section>
 <div class="composer-area"><div class="composer"><textarea id="prompt" rows="1" placeholder="NEXUS'a bir şey sor..." aria-label="Mesaj"></textarea><div class="composer-bottom"><span><kbd>Enter</kbd> gönder · <kbd>Shift + Enter</kbd> yeni satır</span><button id="sendBtn" class="send">Gönder <b>↑</b></button></div></div><div class="footnote">Yerel model yanıtları hatalı olabilir. Önemli bilgileri doğrula.</div></div>
