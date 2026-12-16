@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0d12">
+<title>NEXUS AI · Local Intelligence</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="brand-icon"><i></i><i></i><i></i></div><div><strong>NEXUS <b>AI</b></strong><small>LOCAL INTELLIGENCE</small></div></div>
+<button class="new-chat" id="newChat">＋ <span>Yeni sohbet</span></button>
+<div class="section-label">SOHBET GEÇMİŞİ</div><div class="history" id="history"></div>
+<div class="side-bottom"><div class="model-status"><span class="dot" id="statusDot"></span><span id="statusText">Model yüklenmedi</span></div><button class="settings" id="settingsBtn">⚙ <span>Model ayarları</span></button><small class="version">NEXUS AI · v2.1 LOCAL</small></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Menü">☰</button><div class="page-title"><span class="pulse-dot"></span><span id="chatTitle">Yeni sohbet</span></div><button class="icon-btn" id="clearBtn" title="Sohbeti temizle">⌫</button></header>
+<section class="conversation" id="conversation">
+<div class="welcome" id="welcome"><div class="orb"><div></div></div><div class="eyebrow">RUNNING LOCALLY IN YOUR BROWSER</div><h1>Merhaba, ben <span>NEXUS.</span></h1><p>Bir API anahtarı olmadan, doğrudan tarayıcında çalışıyorum.</p><div class="privacy-note">◈ Sohbetlerin bu cihazda kalır. Model ilk kullanımda indirilir.</div>
+<div class="suggestions"><button data-prompt="Python'da for döngüsünü örneklerle açıkla."><b>⌘ Kodlama</b><small>Python for döngüsü</small></button><button data-prompt="Kara delikler nasıl oluşur? Basit ama bilimsel şekilde açıkla."><b>✳ Bilim</b><small>Kara delikleri keşfet</small></button><button data-prompt="Bana özgün bir 2D hayatta kalma oyunu fikri geliştir."><b>◇ Yaratıcılık</b><small>Oyun fikri geliştir</small></button></div>
+</div><div class="messages" id="messages" aria-live="polite"></div></section>
+<div class="composer-area"><div class="composer"><textarea id="prompt" rows="1" placeholder="NEXUS'a bir şey sor..." aria-label="Mesaj"></textarea><div class="composer-bottom"><span><kbd>Enter</kbd> gönder · <kbd>Shift + Enter</kbd> yeni satır</span><button id="sendBtn" class="send">Gönder <b>↑</b></button></div></div><div class="footnote">Yerel model yanıtları hatalı olabilir. Önemli bilgileri doğrula.</div></div>
+</main></div>
+<div class="modal-backdrop" id="settingsModal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><button class="close" id="closeModal" aria-label="Kapat">×</button><div class="modal-symbol">◈</div><div class="eyebrow">LOCAL MODEL CONFIGURATION</div><h2 id="settingsTitle">Model ayarları</h2><p class="modal-description">Model tarayıcıya indirilir ve cihazında çalışır. İlk indirme internet ve boş bellek gerektirir.</p>
+<label for="modelSelect">Model</label><select id="modelSelect"><option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen 2.5 · 0.5B Instruct (önerilen)</option></select>
+<div class="model-info">Q4 nicemleme kullanılır. 4 GB RAM'li cihazlarda zorlanabilir; performans tarayıcı ve donanıma göre değişir.</div><label class="check-row"><input type="checkbox" id="webgpuCheck" checked> WebGPU kullan (destekleniyorsa)</label>
+<div class="warning"><b>Bilgi:</b> WebGPU desteklenmezse WASM denenir. Model ağırlıkları Hugging Face üzerinden indirilir. Sohbet metinleri harici bir sohbet API'sine gönderilmez.</div>
+<div class="modal-actions"><button class="secondary" id="cancelSettings">Vazgeç</button><button class="primary" id="loadModelBtn">Modeli yükle</button></div>
+<div class="load-progress" id="loadProgress" hidden><div class="progress-track"><div id="progressBar"></div></div><div class="progress-line"><span id="progressText">Hazırlanıyor...</span><span id="progressPercent"></span></div></div>
+</section></div><div class="toast" id="toast" role="status"></div>
+</body></html>
